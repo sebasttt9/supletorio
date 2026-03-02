@@ -1,0 +1,521 @@
+{
+  "info": {
+    "_postman_id": "suples-req-1-10",
+    "name": "suples - requerimientos 1 al 10",
+    "description": "Coleccion enfocada en los 10 requerimientos de la hoja",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "pacienteId",
+      "value": "1"
+    },
+    {
+      "key": "especialidadId",
+      "value": "1"
+    },
+    {
+      "key": "medicamentoId",
+      "value": "1"
+    },
+    {
+      "key": "fechaInicio",
+      "value": "2025-01-01"
+    },
+    {
+      "key": "fechaFin",
+      "value": "2026-12-31"
+    },
+    {
+      "key": "minPacientes",
+      "value": "2"
+    },
+    {
+      "key": "fechaMasivo",
+      "value": "2026-03-15"
+    },
+    {
+      "key": "estadoMasivo",
+      "value": "completada"
+    },
+    {
+      "key": "busquedaPaciente",
+      "value": "García"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "localhost"
+              ],
+              "port": "3001",
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Respuesta JSON', function () { pm.response.to.be.json; });",
+                  "const json = pm.response.json();",
+                  "pm.test('Token presente', function () { pm.expect(json.access_token).to.be.a('string').and.not.empty; });",
+                  "pm.environment.set('token', json.access_token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Requerimientos 1-10",
+      "item": [
+        {
+          "name": "POST/PATCH",
+          "description": "Endpoints de escritura",
+          "item": [
+            {
+              "name": "Req 6 - Actualización masiva de estado",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/citas/actualizar-masivo?fecha={{fechaMasivo}}&estado={{estadoMasivo}}",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "citas",
+                    "actualizar-masivo"
+                  ],
+                  "query": [
+                    {
+                      "key": "fecha",
+                      "value": "{{fechaMasivo}}"
+                    },
+                    {
+                      "key": "estado",
+                      "value": "{{estadoMasivo}}"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Respuesta JSON', function () { pm.response.to.be.json; });",
+                      "pm.test('Body no vac�o', function () { const body = pm.response.text(); pm.expect(body.length).to.be.greaterThan(0); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GET",
+          "description": "Endpoints de consulta",
+          "item": [
+            {
+              "name": "Req 1 - Historial de citas de paciente",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/citas/paciente/{{pacienteId}}",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "citas",
+                    "paciente",
+                    "{{pacienteId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Respuesta JSON', function () { pm.response.to.be.json; });",
+                      "pm.test('Body no vac�o', function () { const body = pm.response.text(); pm.expect(body.length).to.be.greaterThan(0); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Req 2 - Doctores que han atendido más de X pacientes",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/doctores/reportes/por-pacientes?minPacientes={{minPacientes}}&fechaInicio={{fechaInicio}}&fechaFin={{fechaFin}}",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "doctores",
+                    "reportes",
+                    "por-pacientes"
+                  ],
+                  "query": [
+                    {
+                      "key": "minPacientes",
+                      "value": "{{minPacientes}}"
+                    },
+                    {
+                      "key": "fechaInicio",
+                      "value": "{{fechaInicio}}"
+                    },
+                    {
+                      "key": "fechaFin",
+                      "value": "{{fechaFin}}"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Respuesta JSON', function () { pm.response.to.be.json; });",
+                      "pm.test('Body no vac�o', function () { const body = pm.response.text(); pm.expect(body.length).to.be.greaterThan(0); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Req 3 - Citas de especialidad con medicamento",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/citas/especialidad/{{especialidadId}}/medicamento/{{medicamentoId}}",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "citas",
+                    "especialidad",
+                    "{{especialidadId}}",
+                    "medicamento",
+                    "{{medicamentoId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Respuesta JSON', function () { pm.response.to.be.json; });",
+                      "pm.test('Body no vac�o', function () { const body = pm.response.text(); pm.expect(body.length).to.be.greaterThan(0); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Req 4 - Medicamentos más recetados",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/medicamentos/reportes/mas-recetados",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "medicamentos",
+                    "reportes",
+                    "mas-recetados"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Respuesta JSON', function () { pm.response.to.be.json; });",
+                      "pm.test('Body no vac�o', function () { const body = pm.response.text(); pm.expect(body.length).to.be.greaterThan(0); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Req 5 - Pacientes sin citas 6 meses",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/pacientes/reportes/sin-citas",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "pacientes",
+                    "reportes",
+                    "sin-citas"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Respuesta JSON', function () { pm.response.to.be.json; });",
+                      "pm.test('Body no vac�o', function () { const body = pm.response.text(); pm.expect(body.length).to.be.greaterThan(0); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Req 7 - Citas por especialidad y doctor",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/doctores/reportes/citas-por-especialidad",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "doctores",
+                    "reportes",
+                    "citas-por-especialidad"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Respuesta JSON', function () { pm.response.to.be.json; });",
+                      "pm.test('Body no vac�o', function () { const body = pm.response.text(); pm.expect(body.length).to.be.greaterThan(0); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Req 8 - Doctores sin medicamentos último mes",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/doctores/reportes/sin-medicamentos",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "doctores",
+                    "reportes",
+                    "sin-medicamentos"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Respuesta JSON', function () { pm.response.to.be.json; });",
+                      "pm.test('Body no vac�o', function () { const body = pm.response.text(); pm.expect(body.length).to.be.greaterThan(0); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Req 9 - Promedio de medicamentos por cita",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/doctores/reportes/promedio-medicamentos",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "doctores",
+                    "reportes",
+                    "promedio-medicamentos"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Respuesta JSON', function () { pm.response.to.be.json; });",
+                      "pm.test('Body no vac�o', function () { const body = pm.response.text(); pm.expect(body.length).to.be.greaterThan(0); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Req 10 - Buscar pacientes por nombre/apellido",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/pacientes/buscar?q={{busquedaPaciente}}",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "pacientes",
+                    "buscar"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "{{busquedaPaciente}}"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Respuesta JSON', function () { pm.response.to.be.json; });",
+                      "pm.test('Body no vac�o', function () { const body = pm.response.text(); pm.expect(body.length).to.be.greaterThan(0); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "_comment_methods": "POST/PATCH: Login Admin (Auth) y Req 6. GET: Req 1, 2, 3, 4, 5, 7, 8, 9, 10."
+}

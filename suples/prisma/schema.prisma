@@ -1,0 +1,193 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// MODELO: Especialidad
+// Una especialidad puede tener muchos doctores
+// ==========================================
+model Especialidad {
+  id          Int      @id @default(autoincrement())
+  nombre      String   @unique
+  descripcion String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relación: una especialidad tiene muchos doctores
+  doctores Doctor[]
+
+  @@map("especialidades")
+}
+
+// ==========================================
+// MODELO: Doctor
+// Un doctor pertenece a una sola especialidad
+// Un doctor puede tener muchas citas
+// Un doctor puede estar asociado a un usuario
+// ==========================================
+model Doctor {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  apellido  String
+  telefono  String?
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relación N:1 con Especialidad
+  especialidadId Int
+  especialidad   Especialidad @relation(fields: [especialidadId], references: [id])
+
+  // Relación: un doctor tiene muchas citas
+  citas Cita[]
+
+  // Relación 1:1 opcional con Usuario
+  usuario Usuario?
+
+  @@map("doctores")
+}
+
+// ==========================================
+// MODELO: Paciente
+// Un paciente puede tener muchas citas
+// ==========================================
+model Paciente {
+  id              Int       @id @default(autoincrement())
+  nombre          String
+  apellido        String
+  fechaNacimiento DateTime?
+  telefono        String?
+  email           String?   @unique
+  direccion       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // Relación: un paciente tiene muchas citas
+  citas Cita[]
+
+  @@map("pacientes")
+}
+
+// ==========================================
+// MODELO: Cita
+// Una cita pertenece a un solo paciente y a un solo doctor
+// Una cita puede tener una receta o ninguna
+// ==========================================
+model Cita {
+  id     Int      @id @default(autoincrement())
+  fecha  DateTime
+  hora   String
+  motivo String?
+  estado String   @default("pendiente") // pendiente, confirmada, cancelada, completada
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relación N:1 con Paciente
+  pacienteId Int
+  paciente   Paciente @relation(fields: [pacienteId], references: [id])
+
+  // Relación N:1 con Doctor
+  doctorId Int
+  doctor   Doctor @relation(fields: [doctorId], references: [id])
+
+  // Relación 1:1 opcional con Receta
+  receta Receta?
+
+  @@map("citas")
+}
+
+// ==========================================
+// MODELO: Receta
+// Una receta pertenece a una sola cita (1:1)
+// Una receta puede tener muchos medicamentos (N:M)
+// ==========================================
+model Receta {
+  id             Int      @id @default(autoincrement())
+  fecha          DateTime @default(now())
+  observaciones  String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relación 1:1 con Cita
+  citaId Int  @unique
+  cita   Cita @relation(fields: [citaId], references: [id])
+
+  // Relación N:M con Medicamento a través de RecetaMedicamento
+  medicamentos RecetaMedicamento[]
+
+  @@map("recetas")
+}
+
+// ==========================================
+// MODELO: Medicamento
+// Un medicamento puede estar en muchas recetas (N:M)
+// ==========================================
+model Medicamento {
+  id           Int      @id @default(autoincrement())
+  nombre       String   @unique
+  descripcion  String?
+  presentacion String? // tableta, jarabe, inyección, etc.
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relación N:M con Receta a través de RecetaMedicamento
+  recetas RecetaMedicamento[]
+
+  @@map("medicamentos")
+}
+
+// ==========================================
+// MODELO: RecetaMedicamento (tabla pivot N:M)
+// Contiene campos adicionales: dosis, frecuencia, duración
+// ==========================================
+model RecetaMedicamento {
+  id Int @id @default(autoincrement())
+
+  // Claves foráneas
+  recetaId      Int
+  receta        Receta      @relation(fields: [recetaId], references: [id])
+  medicamentoId Int
+  medicamento   Medicamento @relation(fields: [medicamentoId], references: [id])
+
+  // Campos adicionales de la relación
+  dosis      String // ej: "500mg", "10ml"
+  frecuencia String // ej: "cada 8 horas", "cada 12 horas"
+  duracion   String // ej: "7 días", "14 días"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Índice único para evitar duplicados
+  @@unique([recetaId, medicamentoId])
+  @@map("receta_medicamentos")
+}
+
+// ==========================================
+// MODELO: Usuario
+// Un usuario puede estar asociado a un doctor (opcional)
+// Gestiona el acceso al sistema
+// ==========================================
+model Usuario {
+  id       Int    @id @default(autoincrement())
+  username String @unique
+  password String
+  email    String @unique
+  rol      String @default("usuario") // admin, doctor, usuario
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relación 1:1 opcional con Doctor
+  doctorId Int?    @unique
+  doctor   Doctor? @relation(fields: [doctorId], references: [id])
+
+  @@map("usuarios")
+}
